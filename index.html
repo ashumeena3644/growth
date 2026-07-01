@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Growth — Portals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css" />
+<style>
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    gap: 24px;
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+    z-index: 1;
+  }
+  a {
+    text-decoration: none;
+    display: block;
+    text-align: center;
+  }
+  .portal-card {
+    padding: 34px 20px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-soft);
+    background: var(--bg-panel);
+    color: white;
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+    position: relative;
+    overflow: hidden;
+  }
+  .portal-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--cyan);
+    box-shadow: 0 10px 40px rgba(62, 232, 224, 0.15);
+  }
+  .portal-card h2 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+  }
+  .portal-card p {
+    margin: 0;
+    color: var(--text-mid);
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body>
+  <div class="cosmos"><canvas data-stars></canvas></div>
+  <div class="nebula-blob b1"></div>
+  <div class="nebula-blob b2"></div>
+  
+  <div class="grid enter d1">
+    <h1 class="glow-heading" style="text-align:center; font-size: 2.8rem; margin-bottom: 10px;">Select Portal</h1>
+    
+    <a href="user/index.html">
+      <div class="portal-card glow-border enter d2">
+        <h2>User Portal</h2>
+        <p>Access the public-facing dashboard, buy followers, and claim a free trial.</p>
+      </div>
+    </a>
+    
+    <a href="admin/login.html">
+      <div class="portal-card glow-border enter d3">
+        <h2>Admin Portal</h2>
+        <p>Access the backend panel to view customer orders and feedback.</p>
+      </div>
+    </a>
+  </div>
+  
+  <script src="assets/js/stars.js"></script>
+</body>
+</html>

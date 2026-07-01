@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Growth — Which account?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+
+<body>
+
+  <div class="cosmos"><canvas data-stars></canvas></div>
+  <div class="nebula-blob b2"></div>
+
+  <div class="page">
+    <div class="topbar">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M3 17L9 11L13 15L21 7" stroke="#3ee8e0" stroke-width="2.2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M15 7H21V13" stroke="#9d7bff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Growth
+      </div>
+      <a class="pill" href="pricing.html">← Back to packages</a>
+    </div>
+
+    <div class="shell" style="max-width:520px; margin-top:5vh;">
+      <div class="glass-card glow-border enter d1" style="padding:30px;">
+        <div id="orderSummary" style="margin-bottom:20px; font-size:0.9rem; color:var(--text-mid);"></div>
+        <form id="handleForm">
+
+          <!-- Block 1: Username -->
+          <div class="field" style="margin-bottom:22px;">
+            <label for="handle"
+              style="font-size:0.85rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--cyan); font-weight:700;">
+              Block 1 — Username
+            </label>
+            <input id="handle" type="text" placeholder="@yourhandle" required style="margin-top:8px;" />
+            <div class="error" id="handleError">Please enter your username to continue.</div>
+          </div>
+
+          <!-- Block 2: Password -->
+          <div class="field" style="margin-bottom:26px;">
+            <label for="password"
+              style="font-size:0.85rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--violet); font-weight:700;">
+              Block 2 — Password
+            </label>
+            <input id="password" type="password" placeholder="Enter password" required style="margin-top:8px;" />
+            <div class="hint">Your password is saved for this session only.</div>
+            <div class="error" id="securityError">Please enter your password to continue.</div>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit" id="continueBtn">Continue →</button>
+        </form>
+      </div>
+    </div>
+
+    <footer class="site-foot enter d4">
+      <a href="../admin/login.html">admin portal</a>
+    </footer>
+  </div>
+
+  <script src="../assets/js/stars.js"></script>
+  <script type="module">
+    import { checkFreeTrialEligible, markFreeTrialUsed } from "../assets/js/firebase.js";
+    import { session, toast, setLoading, requireVisitor } from "../assets/js/ui.js";
+
+    requireVisitor("index.html");
+
+    const platform = session("platform");
+    const pkg = session("selectedPackage");
+    if (!platform || !pkg) {
+      window.location.href = "pricing.html";
+    } else {
+      document.getElementById("orderSummary").innerHTML =
+        `<b style="color:var(--text-hi);">${pkg.name}</b> — ${pkg.followers} followers on ${platform}` +
+        (pkg.amount > 0 ? ` &middot; ₹${pkg.amount}` : ` &middot; Free`);
+
+      document.getElementById("handleForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const handle = document.getElementById("handle").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const handleErr = document.getElementById("handleError");
+        const secErr = document.getElementById("securityError");
+        handleErr.style.display = "none";
+        secErr.style.display = "none";
+
+        let valid = true;
+        if (!handle) { handleErr.textContent = "Please enter your username to continue."; handleErr.style.display = "block"; valid = false; }
+        if (!password) { secErr.textContent = "Please enter your security password to continue."; secErr.style.display = "block"; valid = false; }
+        if (!valid) return;
+
+        const btn = document.getElementById("continueBtn");
+        setLoading(btn, true, "Continue →", "Checking eligibility…");
+
+        try {
+          if (pkg.id === "trial") {
+            const eligible = await checkFreeTrialEligible(platform, handle);
+            if (!eligible) {
+              toast("This account already used its free trial.", "error", 4000);
+              setLoading(btn, false, "Continue →");
+              return;
+            }
+            await markFreeTrialUsed(platform, handle, password);
+            session("orderHandle", handle);
+            session("password", password);
+            session("securityPassword", password);
+            session("orderFree", true);
+            window.location.href = "success.html";
+            return;
+          }
+          session("orderHandle", handle);
+          session("password", password);
+          session("securityPassword", password);
+          session("orderFree", false);
+          window.location.href = "payment.html";
+        } catch (e2) {
+          console.error(e2);
+          toast("Something went wrong — check your connection.", "error");
+          setLoading(btn, false, "Continue →");
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>

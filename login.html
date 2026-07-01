@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Growth — Admin Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+  <div class="cosmos"><canvas data-stars></canvas></div>
+  <div class="nebula-blob b3"></div>
+
+  <div class="page" style="justify-content:center;">
+    <div class="shell" style="max-width:440px;">
+      <h1 class="glow-heading enter d1" style="font-size:2rem; text-align:center; margin-bottom:8px;">Admin Portal</h1>
+      <p class="enter d2" style="text-align:center; color:var(--text-mid); margin-bottom:26px;">Site operator access only.</p>
+
+      <div class="glass-card glow-border enter d3" style="padding:30px;">
+        <form id="adminForm">
+          <div class="field">
+            <label for="adminUser">Admin username</label>
+            <input id="adminUser" type="text" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="adminPass">Password</label>
+            <input id="adminPass" type="password" autocomplete="current-password" required />
+            <div class="error" id="adminError">Incorrect username or password.</div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="adminBtn">Sign in</button>
+        </form>
+        <p style="margin-top:16px; font-size:0.78rem; color:var(--text-low); text-align:center;">
+          First run? Default demo login is <b>admin</b> / <b>admin123</b> — change it in Firestore's <code>admins</code> collection before going live.
+        </p>
+      </div>
+
+      <p class="enter d4" style="text-align:center; margin-top:18px;">
+        <a class="link-muted" href="../user/index.html">← Back to user site</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="../assets/js/stars.js"></script>
+  <script type="module">
+    import { adminLogin, ensureSeedAdmin } from "../assets/js/firebase.js";
+    import { setLoading, session } from "../assets/js/ui.js";
+
+    ensureSeedAdmin().catch(console.error);
+
+    document.getElementById("adminForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = document.getElementById("adminUser").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      const err = document.getElementById("adminError");
+      err.style.display = "none";
+
+      const btn = document.getElementById("adminBtn");
+      setLoading(btn, true, "Sign in", "Checking…");
+      try {
+        const ok = await adminLogin(user, pass);
+        if (!ok) {
+          err.style.display = "block";
+          setLoading(btn, false, "Sign in");
+          return;
+        }
+        session("adminUser", user);
+        window.location.href = "dashboard.html";
+      } catch (e2) {
+        console.error(e2);
+        err.textContent = "Couldn't reach the server. Check your Firebase setup.";
+        err.style.display = "block";
+        setLoading(btn, false, "Sign in");
+      }
+    });
+  </script>
+</body>
+</html>

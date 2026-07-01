@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Growth — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+  <div class="cosmos"><canvas data-stars></canvas></div>
+  <div class="nebula-blob b1"></div>
+  <div class="nebula-blob b2"></div>
+
+  <div class="page">
+    <div class="topbar">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 17L9 11L13 15L21 7" stroke="#3ee8e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7H21V13" stroke="#9d7bff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Growth
+      </div>
+      <div class="pill">Page 2 · Dashboard</div>
+    </div>
+
+    <div class="shell">
+
+      <div class="welcome-banner enter d1">
+        <div class="spark"></div>
+        <h1>👋 Welcome, <span id="visitorNameOut">there</span>!</h1>
+        <p>Track your social presence and get personalized app suggestions.</p>
+      </div>
+
+      <div class="stat-grid enter d2">
+        <div class="stat-card ig">
+          <div class="stat-head">
+            <div class="stat-icon">📷</div>
+            <div class="lbl"><b>Instagram</b>Followers</div>
+          </div>
+          <div class="stat-num">12.5K</div>
+          <div class="stat-delta">↑ 12.5%</div>
+          <canvas id="sparkIg" style="height:38px;"></canvas>
+        </div>
+        <div class="stat-card fb">
+          <div class="stat-head">
+            <div class="stat-icon">f</div>
+            <div class="lbl"><b>Facebook</b>Followers</div>
+          </div>
+          <div class="stat-num">8.2K</div>
+          <div class="stat-delta">↑ 8.1%</div>
+          <canvas id="sparkFb" style="height:38px;"></canvas>
+        </div>
+        <div class="stat-card yt">
+          <div class="stat-head">
+            <div class="stat-icon">▶</div>
+            <div class="lbl"><b>YouTube</b>Subscribers</div>
+          </div>
+          <div class="stat-num">5.7K</div>
+          <div class="stat-delta">↑ 15.3%</div>
+          <canvas id="sparkYt" style="height:38px;"></canvas>
+        </div>
+        <div class="stat-card sg">
+          <div class="stat-head">
+            <div class="stat-icon">★</div>
+            <div class="lbl"><b>Suggested App</b>For You</div>
+          </div>
+          <div class="suggest-title">Threads</div>
+          <div class="suggest-sub">High engagement potential</div>
+          <button class="suggest-cta" id="exploreBtn">Explore Now →</button>
+        </div>
+      </div>
+
+      <div class="panel enter d3">
+        <div class="panel-head">
+          <div>
+            <h2>📈 Analysis Overview</h2>
+            <p>Your social growth performance over time.</p>
+          </div>
+          <select class="range" id="rangeSelect">
+            <option>This Month</option>
+            <option>Last 30 Days</option>
+            <option>This Year</option>
+          </select>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="analysisChart" style="width:100%; height:260px;"></canvas>
+        </div>
+      </div>
+
+      <div class="panel enter d4">
+        <div class="panel-head">
+          <h2>🚀 Grow your followers</h2>
+        </div>
+        <p style="color:var(--text-mid); font-size:0.9rem; margin-top:0;">Choose a platform to see packages and pricing.</p>
+        <div class="platform-tabs">
+          <a class="ptab" href="pricing.html?platform=Instagram">📷 Instagram</a>
+          <a class="ptab" href="pricing.html?platform=Facebook">f Facebook</a>
+          <a class="ptab" href="pricing.html?platform=YouTube">▶ YouTube</a>
+          <a class="ptab" id="otherTab" href="#otherSection">✦ Other</a>
+        </div>
+      </div>
+
+      <div class="panel enter d5" id="otherSection">
+        <div class="panel-head">
+          <h2>✦ Other — request a platform</h2>
+        </div>
+        <p style="color:var(--text-mid); font-size:0.9rem; margin-top:0;">Don't see your app? Tell us what to support next.</p>
+        <div class="feedback-box">
+          <textarea id="feedbackInput" placeholder="e.g. Can you add support for Threads or Snapchat?"></textarea>
+          <button class="btn btn-primary" id="feedbackBtn">Send Suggestion</button>
+        </div>
+      </div>
+
+    </div>
+
+    <footer class="site-foot enter d6">
+      <a href="../admin/login.html">admin portal</a>
+    </footer>
+  </div>
+
+  <script src="../assets/js/stars.js"></script>
+  <script type="module">
+    import { submitFeedback } from "../assets/js/firebase.js";
+    import { toast, setLoading, session, drawSparkline, drawLineChart, requireVisitor } from "../assets/js/ui.js";
+
+    const name = requireVisitor("index.html");
+    if (name) document.getElementById("visitorNameOut").textContent = name;
+
+    drawSparkline(document.getElementById("sparkIg"), [4,5,4.5,6,5.5,7,8,7.5,9,10,9.5,12.5], "#ec4899");
+    drawSparkline(document.getElementById("sparkFb"), [6,6.2,5.8,6.5,7,6.8,7.2,7.6,7.4,7.9,8,8.2], "#3b82f6");
+    drawSparkline(document.getElementById("sparkYt"), [3,3.4,3.2,3.8,4,4.3,4.1,4.6,4.9,5.1,5.4,5.7], "#ff5d72");
+
+    const days = Array.from({length: 31}, (_,i) => `May ${i+1}`);
+    const values = [3800,4200,5500,7000,6600,5800,4600,3900,4400,5100,6300,7400,7100,6300,5700,6100,6700,7300,7900,8500,8200,7800,8400,9100,9700,9400,9900,10500,11200,11800,12600];
+    drawLineChart(document.getElementById("analysisChart"), values, days, "#9d7bff");
+
+    document.getElementById("exploreBtn").addEventListener("click", () => {
+      document.getElementById("otherSection").scrollIntoView({behavior:"smooth"});
+      document.getElementById("feedbackInput").value = "I'd love support for Threads!";
+      document.getElementById("feedbackInput").focus();
+    });
+
+    document.getElementById("feedbackBtn").addEventListener("click", async () => {
+      const ta = document.getElementById("feedbackInput");
+      const msg = ta.value.trim();
+      if (!msg) { toast("Write a quick note first ✦", "error"); return; }
+      const btn = document.getElementById("feedbackBtn");
+      setLoading(btn, true, "Send Suggestion", "Sending…");
+      try {
+        await submitFeedback(msg, name);
+        toast("Thanks! We'll review your suggestion. ✦", "ok");
+        ta.value = "";
+      } catch (e) {
+        console.error(e);
+        toast("Couldn't send — check your connection.", "error");
+      }
+      setLoading(btn, false, "Send Suggestion");
+    });
+  </script>
+</body>
+</html>

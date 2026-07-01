@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Growth — Payment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+
+<body>
+
+  <div class="cosmos"><canvas data-stars></canvas></div>
+  <div class="nebula-blob b1"></div>
+
+  <div class="page">
+    <div class="topbar">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M3 17L9 11L13 15L21 7" stroke="#3ee8e0" stroke-width="2.2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M15 7H21V13" stroke="#9d7bff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Growth
+      </div>
+      <a class="pill" href="account-login.html">← Back</a>
+    </div>
+
+    <div class="shell" style="max-width:760px; margin-top:3vh;">
+      <h1 class="glow-heading enter d1"
+        style="font-size:clamp(1.8rem,5vw,2.4rem); text-align:center; margin-bottom:26px;">
+        Complete your payment
+      </h1>
+
+      <div class="pay-layout">
+        <div class="glass-card glow-border enter d2" style="padding:28px;">
+          <h3 style="margin-top:0;">Scan &amp; Pay Using PhonePe App</h3>
+          <div class="qr-frame">
+            <img src="../assets/images/qr-phonepe.png" alt="PhonePe payment QR code" />
+          </div>
+          <p style="color:var(--text-low); font-size:0.82rem; text-align:center; margin-top:14px;">
+            Open PhonePe, GPay, or any UPI app and scan the code above.
+          </p>
+        </div>
+
+        <div class="glass-card glow-border enter d3" style="padding:28px;">
+          <h3 style="margin-top:0;">Order Summary</h3>
+          <div id="lines"></div>
+
+          <div style="margin-top:20px; text-align:left;">
+            <label for="paymentScreenshot"
+              style="display:block; font-size:0.9rem; font-weight:600; margin-bottom:8px; color:var(--text-hi);">Upload
+              Payment Screenshot</label>
+            <input type="file" id="paymentScreenshot" accept="image/*"
+              style="width:100%; padding:10px; background:rgba(255,255,255,0.05); border:1px solid var(--border-soft); border-radius:var(--radius-sm); color:var(--text-hi); font-size:0.85rem;" />
+            <div id="screenshotInfo" style="margin-top:10px; color:var(--text-low); font-size:0.9rem;">Please upload
+              your payment screenshot to unlock confirmation.</div>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="paidBtn" style="margin-top:22px;" disabled>Upload screenshot to
+            confirm</button>
+          <p style="color:var(--text-low); font-size:0.78rem; text-align:center; margin-top:12px;">
+            We'll verify and start delivery shortly after screenshot upload.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-overlay" id="successOverlay">
+    <div class="glass-card glow-border success-card enter">
+      <div class="success-ring">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M5 13l4 4L19 7" stroke="#38e0a8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <h2 style="margin:0 0 8px;">Payment Successful</h2>
+      <p style="color:var(--text-mid); margin:0 0 22px;">Your payment is successful. Please wait 1 day for delivery.</p>
+      <button class="btn btn-primary btn-block" id="doneBtn">Done</button>
+    </div>
+  </div>
+
+  <script src="../assets/js/stars.js"></script>
+  <script type="module">
+    import { createOrder, confirmOrder } from "../assets/js/firebase.js";
+    import { toast, setLoading, session } from "../assets/js/ui.js";
+
+    const name = session("visitorName");
+    const platform = session("platform");
+    const pkg = session("selectedPackage");
+    const handle = session("orderHandle");
+    const securityPassword = session("securityPassword") || "";
+    if (!name || !platform || !pkg || !handle) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("lines").innerHTML = `
+        <div class="order-line"><span>Platform</span><span>${platform}</span></div>
+        <div class="order-line"><span>Account</span><span>${handle}</span></div>
+        <div class="order-line"><span>Package</span><span>${pkg.name}</span></div>
+        <div class="order-line"><span>Followers</span><span>${pkg.followers}</span></div>
+        <div class="order-line"><span>Total</span><span>₹${pkg.amount}</span></div>
+      `;
+
+      let orderId = null;
+      let screenshotData = null;
+      const fileInput = document.getElementById("paymentScreenshot");
+      const screenshotInfo = document.getElementById("screenshotInfo");
+      const paidBtn = document.getElementById("paidBtn");
+
+      function updateConfirmState() {
+        if (screenshotData) {
+          paidBtn.disabled = false;
+          paidBtn.innerHTML = "I've Paid — Confirm";
+          screenshotInfo.textContent = "Screenshot uploaded. Click confirm to submit your payment for admin review.";
+        } else {
+          paidBtn.disabled = true;
+          paidBtn.innerHTML = "Upload screenshot to confirm";
+          screenshotInfo.textContent = "Please upload your payment screenshot to unlock confirmation.";
+        }
+      }
+
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files[0];
+        if (!file) {
+          screenshotData = null;
+          updateConfirmState();
+          return;
+        }
+        if (!file.type.startsWith("image/")) {
+          toast("Please select a valid image screenshot.", "error");
+          fileInput.value = "";
+          screenshotData = null;
+          updateConfirmState();
+          return;
+        }
+        screenshotInfo.textContent = `Preparing screenshot "${file.name}"...`;
+        screenshotData = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.readAsDataURL(file);
+        });
+        updateConfirmState();
+      });
+
+      updateConfirmState();
+
+      paidBtn.addEventListener("click", async () => {
+        if (!screenshotData) {
+          toast("Upload a payment screenshot before confirming.", "error");
+          return;
+        }
+
+        setLoading(paidBtn, true, "I've Paid — Confirm", "Confirming…");
+        try {
+          if (!orderId) {
+            orderId = await createOrder({ visitorName: name, platform, handle, pkg, screenshot: screenshotData, securityPassword });
+          }
+          await confirmOrder(orderId);
+          document.getElementById("successOverlay").classList.add("show");
+        } catch (e) {
+          console.error(e);
+          toast("Couldn't confirm payment — check your connection.", "error");
+        }
+        setLoading(paidBtn, false, "I've Paid — Confirm");
+      });
+
+      document.getElementById("doneBtn").addEventListener("click", () => {
+        session("orderHandle", null);
+        session("securityPassword", null);
+        session("selectedPackage", null);
+        session("platform", null);
+        session("orderFree", null);
+        window.location.href = "dashboard.html";
+      });
+    }
+  </script>
+</body>
+
+</html>

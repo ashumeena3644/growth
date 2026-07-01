@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Growth — Trial claimed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+  <div class="cosmos"><canvas data-stars></canvas></div>
+  <div class="nebula-blob b2"></div>
+
+  <div class="page" style="justify-content:center;">
+    <div class="glass-card glow-border enter" style="padding:40px; max-width:420px; text-align:center;">
+      <div class="success-ring" style="margin:0 auto 18px;">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#38e0a8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 style="margin:0 0 8px;">Free trial claimed!</h2>
+      <p id="detail" style="color:var(--text-mid); margin:0 0 24px;"></p>
+      <a class="btn btn-primary btn-block" href="dashboard.html">Back to dashboard</a>
+    </div>
+  </div>
+
+  <script src="../assets/js/stars.js"></script>
+  <script type="module">
+    import { session } from "../assets/js/ui.js";
+    const platform = session("platform");
+    const pkg = session("selectedPackage");
+    const handle = session("orderHandle");
+    document.getElementById("detail").textContent =
+      `${pkg?.followers || 10} followers are on the way to ${handle || "your account"} on ${platform || "your platform"}.`;
+  </script>
+</body>
+</html>
